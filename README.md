@@ -1,94 +1,123 @@
-# AI-Based-Indian-sign-language
-An AI-based real-time Indian Sign Language Recognition System that uses MediaPipe hand landmarks and deep learning to recognize sign gestures and convert them into meaningful text and speech.
+# Sign Language Greeting Detection  
 
-#  Objectives
+Real-time Sign Language Recognition using Flask, MediaPipe, and PyTorch
 
-- To recognize Indian Sign Language gestures in real time.
-- To detect hand landmarks using MediaPipe.
-- To recognize gestures using Deep Learning.
-- To process sign sequences using Transformer architecture.
-- To generate meaningful text using NLP.
-- To convert recognized text into speech.
 
-# Technologies Used
 
-- Python – Main programming language.
-- MediaPipe – Hand landmark detection.
-- Deep Learning – Gesture recognition.
-- Transformer – Sequence processing.
-- CTC Decoding – Sequence decoding.
-- Natural Language Processing (NLP) – Meaningful text generation.
-- Text-to-Speech (TTS) – Speech output.
+# Overview
 
-# Project Workflow
 
-1. Webcam captures real-time hand movements.
-2. MediaPipe detects and extracts hand landmarks.
-3. Gesture features are extracted.
-4. Deep Learning model recognizes sign gestures.
-5. Transformer processes sign sequences.
-6. CTC decoding generates the recognized sequence.
-7. NLP generates meaningful text.
-8. Text-to-Speech converts the output into speech.
+This project detects common greeting sign-language gestures in real-time using a webcam, and runs in a browser as a website. It uses MediaPipe for hand landmark extraction and a PyTorch classifier for predicting which greeting is shown. The frontend captures frames and posts them to the Flask backend for inference.
 
-#  Key Features
+# Tech Stack
 
-- Real-time webcam input.
-- Hand landmark detection.
-- AI-based gesture recognition.
-- Sign sequence processing.
-- Text generation.
-- Speech output.
+- Programming Language:** Python 3
+- Backend Framework:** Flask
+- Computer Vision:** MediaPipe (Hand Landmarks)
+- Deep Learning:** PyTorch
+- Frontend:** HTML, CSS, JavaScript
+- Database:** SQLite
+- Model Types:** MLP / Transformer (optional)
+- Tools:** NumPy, OpenCV
 
-# Installation and Execution
 
-Prerequisites
+# Features
+- Real-time detection (~200-400ms per frame depending on hardware)
+- Light-weight pipeline (landmarks + MLP) for fast inference on CPU
+- Modular: swap MLP for ViT (Hugging Face transformers) if higher accuracy is needed
+- Simple dataset collection script included to create `.npy` landmark samples
+- History tracking of detected gestures with timestamps
+- Statistics dashboard for gesture frequency analysis
+- User-friendly web interface with responsive design
 
-- Python
-- Required Python dependencies
-- Project model files
+# How it works (pipeline)
+1. Browser captures webcam frames and sends base64 JPEG to `/predict`.
+2. Backend decodes image → uses MediaPipe Hands to extract 21 hand landmarks.
+3. Landmarks are flattened into a 63-d vector and passed to the PyTorch classifier.
+4. JSON returned with predicted label & confidence → frontend displays it.
+5. Detected gestures are stored in a SQLite database for history tracking.
+
+# Project Structure
+```
+├── app.py                  # Main Flask application
+├── capture_to_npy.py       # Script to capture training data
+├── create_dummy_model.py   # Creates a placeholder model for testing
+├── dataset/                # Training data storage
+├── instance/               # SQLite database location
+├── model/                  # Neural network model files
+│   ├── model.py            # Model architecture definition
+│   └── train_transformer.py # Training script for transformer model
+├── static/                 # Static assets (JS, CSS)
+├── templates/              # HTML templates
+└── requirements.txt        # Project dependencies
+```
+
+# Prerequisites
+- Python 3.8+
 - Webcam
+- Modern web browser with JavaScript enabled
 
-Steps
-
+# Installation
 1. Clone the repository:
-   
-   git clone https://github.com/pratii17/AI-Based-Indian-Sign-Language-Recognition.git
+   ```
+   git clone https://github.com/Abhichanda2003/Sign-Language-AI.git
+   cd Sign-Language-AI
+   ```
 
-2. Open the project folder.
+2. Create a virtual environment (optional but recommended):
+   ```
+   python -m venv venv
+   # On Windows
+   venv\Scripts\activate
+   # On macOS/Linux
+   source venv/bin/activate
+   ```
 
-3. Install the required dependencies using the project's requirements file:
-   
+3. Install dependencies:
+   ```
    pip install -r requirements.txt
+   ```
 
-4. Run the project's main Python file using the actual entry-point filename.
+# Training Your Own Model
+- Capture examples with `capture_to_npy.py` (one label per run).
+- Organize data as `dataset/landmarks.npy` and `dataset/labels.npy`.
+- Run `python model/train_transformer.py` to train and save `model/checkpoint.pth`.
 
-#  Screenshots
+# Running the Application
+1. Ensure you have a trained model at `model/checkpoint.pth` or run:
+   ```
+   python create_dummy_model.py
+   ```
+   to create a placeholder model for testing.
 
-Add screenshots of:
+2. Start the Flask server:
+   ```
+   python app.py
+   ```
 
-- Webcam input
-- Hand landmark detection
-- Gesture recognition
-- Text output
-- Speech output
+3. Open `http://localhost:5000` in your browser.
 
-# Future Enhancements
+4. Grant camera permissions when prompted.
 
-- Improve gesture recognition accuracy.
-- Support more Indian Sign Language gestures.
-- Enhance sentence generation.
-- Improve real-time performance.
-- Expand accessibility for communication.
+# Features in Detail
+- **Real-time Detection**: View sign language detection results as you sign
+- **Gesture History**: Review past detected gestures with timestamps
+- **Statistics**: Analyze frequency and patterns of detected gestures
+- **About Page**: Learn more about sign language and the project
 
-#  Project Information
+# Future Improvements
+- For better accuracy use data augmentation or switch to an image model (ViT) fine-tuned on your dataset
+- Use WebSockets (Flask-SocketIO) for lower latency streaming
+- Add multi-hand handling, smoothing over time (temporal averaging), and confidence thresholding
+- Implement user accounts for personalized history tracking
+- Add mobile device support with responsive design optimizations
+- Expand the gesture vocabulary beyond basic greetings
 
-Project Title: AI-Based Real-Time Indian Sign Language Recognition System
-
-Domain: Artificial Intelligence and Machine Learning
-
-Project Type: Final Year Engineering Project
+# Contributing
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 # License
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-This project is developed for academic purposes.
+
+
